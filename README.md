@@ -138,8 +138,9 @@ a ticket created before 05:30 counts towards the previous date.
 
 ## Known limitations
 - Logout clears the cookie but cannot revoke a copied token, which stays valid until it expires.
-- The rate limit (20 register or login attempts per 15 minutes per IP) is held in memory.
-  Behind a reverse proxy, Express's `trust proxy` setting would need configuring.
+- The rate limits are held in memory: 20 wrong-password login attempts, and separately 20 registration
+  attempts, per 15 minutes per IP address. Correct logins are not counted. Behind a reverse proxy,
+  Express's `trust proxy` setting would need configuring, or every user shares one address.
 
 - Search scans the matching tickets rather than using a text index, and does not match the
   short `CD-XXXXXX` reference.
@@ -149,6 +150,9 @@ a ticket created before 05:30 counts towards the previous date.
 
 - The API does not take a ticket version. The interface re-reads a ticket before saving and
   stops if it changed, which leaves a very small window in which another save can be overwritten.
+- Graceful shutdown (`SIGINT` and `SIGTERM`: finish open requests, close MongoDB, exit; forced after
+  10 seconds) is covered by unit tests. It has not been tried with a real signal on Windows, where
+  Node cannot deliver `SIGTERM` to a child process in the same way.
 - Missing files under `/assets` return the JSON 404 rather than a plain-text one.
 
 - Chart days are UTC rather than the viewer's time zone.
@@ -157,7 +161,6 @@ a ticket created before 05:30 counts towards the previous date.
   shows them.
 
 ## Deferred improvements
-- Graceful shutdown: on `SIGINT` or `SIGTERM`, close the HTTP server and disconnect from MongoDB.
 - Log MongoDB `disconnected` and `reconnected` events after startup.
 
 ## Other commands

@@ -137,15 +137,48 @@ describe('login', () => {
     expect(res.status).toBe(400);
   });
 
-  it('is rate limited', async () => {
-    let res;
-    // The registration in beforeEach already used one of the 20 allowed attempts.
-    for (let i = 0; i < 20; i += 1) {
-      res = await post('/api/auth/login', { email: 'a@example.test', password: 'x' });
+  it('blocks the 21st wrong attempt from one address', async () => {
+    const responses = [];
+    for (let i = 0; i < 21; i += 1) {
+      responses.push(await post('/api/auth/login', { email: account.email, password: 'wrong-pass' }));
     }
 
-    expect(res.status).toBe(429);
-    expect(res.body.error.code).toBe('RATE_LIMITED');
+    expect(responses.slice(0, 20).every((res) => res.status === 401)).toBe(true);
+    expect(responses[20].status).toBe(429);
+    expect(responses[20].body.error.code).toBe('RATE_LIMITED');
+  }, 30000);
+
+  it('does not count correct logins, so people sharing an address are not locked out', async () => {
+    const responses = [];
+    for (let i = 0; i < 22; i += 1) {
+      responses.push(await post('/api/auth/login', { email: account.email, password: account.password }));
+    }
+
+    expect(responses.map((res) => res.status)).toEqual(Array(22).fill(200));
+  }, 60000);
+
+  it('still blocks wrong guesses after correct logins', async () => {
+    await post('/api/auth/login', { email: account.email, password: account.password });
+    let last;
+    for (let i = 0; i < 21; i += 1) {
+      last = await post('/api/auth/login', { email: account.email, password: 'wrong-pass' });
+    }
+
+    expect(last.status).toBe(429);
+  }, 30000);
+});
+
+describe('registration rate limit', () => {
+  it('counts every attempt, successful or not, and is separate from login', async () => {
+    const responses = [];
+    for (let i = 0; i < 21; i += 1) {
+      responses.push(await post('/api/auth/register', { name: 'x' }));
+    }
+    const login = await post('/api/auth/login', { email: account.email, password: 'wrong-pass' });
+
+    expect(responses[19].status).toBe(400);
+    expect(responses[20].status).toBe(429);
+    expect(login.status).toBe(401);
   }, 30000);
 });
 

@@ -15,8 +15,8 @@ Browser ──> Express :4000 ──> MongoDB
 ## Request flow
 
 ```
-helmet → JSON parser → cookie parser → CSRF check (/api only) → route
-  → rate limit → Zod validation → controller → service → Mongoose
+helmet → JSON parser → cookie parser → no-store header and CSRF check (/api only) → route
+  → rate limit (login and register) → Zod validation → controller → service → Mongoose
   → errors go to one central error handler
 ```
 
@@ -89,7 +89,12 @@ counts, so they cannot disagree. Recharts is loaded only when charts are shown.
 - `server.js` connects and builds indexes before it starts listening, and exits if it cannot.
   The message says which of the two failed, and never includes the connection string.
 - `users.email` has a unique index, which also stops two simultaneous registrations.
-- Deferred: graceful shutdown, and logging of connection loss and recovery.
+- On `SIGINT` or `SIGTERM` (`config/lifecycle.js`) the server stops accepting requests, lets running
+  ones finish, closes the database connection and exits. After 10 seconds it exits anyway.
+  A port that is already in use is reported in one sentence instead of a stack trace.
+- Every `/api` response carries `Cache-Control: no-store`, so personal data is not kept by browsers
+  or proxies. Files under `/assets` are the only long-cached responses.
+- Deferred: logging of connection loss and recovery.
 
 ## Configuration
 `config/env.js` validates the environment at startup and stops with the names of the invalid

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { getDashboardStats } from '../api/dashboard.js';
 import { getErrorMessage } from '../api/errors.js';
 import { Button } from '../components/common/Button.jsx';
+import { ErrorBoundary } from '../components/common/ErrorBoundary.jsx';
 import { PageHeader } from '../components/common/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States.jsx';
 import { StatCards } from '../components/dashboard/StatCards.jsx';
@@ -38,9 +39,11 @@ export function DashboardPage() {
             <EmptyState title="No tickets yet" message="Charts appear once there is a ticket." />
           ) : (
             <>
-              <Suspense fallback={<LoadingSkeleton label="Loading charts" />}>
-                <DashboardCharts stats={stats} />
-              </Suspense>
+              <ErrorBoundary title="Charts could not be loaded" message="The charts did not download. Your figures are still correct. Check your connection and reload.">
+                <Suspense fallback={<LoadingSkeleton label="Loading charts" />}>
+                  <DashboardCharts stats={stats} />
+                </Suspense>
+              </ErrorBoundary>
               <section aria-labelledby="recent-heading">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 id="recent-heading" className="font-semibold">

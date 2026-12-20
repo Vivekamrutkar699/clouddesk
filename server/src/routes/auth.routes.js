@@ -7,10 +7,11 @@ import { loginSchema, registerSchema } from '../validators/auth.validators.js';
 
 export function createAuthRouter() {
   const router = Router();
-  const limiter = createAuthLimiter();
+  const registerLimiter = createAuthLimiter();
+  const loginLimiter = createAuthLimiter({ onlyFailures: true });
 
-  router.post('/register', limiter, validateBody(registerSchema), register);
-  router.post('/login', limiter, validateBody(loginSchema), login);
+  router.post('/register', registerLimiter, validateBody(registerSchema), register);
+  router.post('/login', loginLimiter, validateBody(loginSchema), login);
   router.post('/logout', logout);
   router.get('/me', requireAuth, me);
 

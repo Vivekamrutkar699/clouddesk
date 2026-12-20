@@ -49,3 +49,15 @@ describe('malformed JSON', () => {
     expect(JSON.stringify(res.body)).not.toContain('at ');
   });
 });
+
+describe('API caching', () => {
+  it.each([
+    ['a successful response', '/api/health'],
+    ['an error response', '/api/tickets'],
+    ['an unknown path', '/api/does-not-exist'],
+  ])('tells browsers and proxies not to keep %s', async (label, path) => {
+    const res = await request(app).get(path);
+
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
+});

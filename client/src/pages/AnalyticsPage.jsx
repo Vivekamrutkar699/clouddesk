@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { getDashboardStats } from '../api/dashboard.js';
 import { getErrorMessage } from '../api/errors.js';
+import { ErrorBoundary } from '../components/common/ErrorBoundary.jsx';
 import { PageHeader } from '../components/common/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States.jsx';
 import { useLoad } from '../hooks/useLoad.js';
@@ -32,9 +33,11 @@ export function AnalyticsPage() {
                 </div>
               ))}
             </dl>
-            <Suspense fallback={<LoadingSkeleton label="Loading charts" />}>
-              <AnalyticsCharts stats={stats} />
-            </Suspense>
+            <ErrorBoundary title="Charts could not be loaded" message="The charts did not download. Your figures are still correct. Check your connection and reload.">
+              <Suspense fallback={<LoadingSkeleton label="Loading charts" />}>
+                <AnalyticsCharts stats={stats} />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         ))}
     </>

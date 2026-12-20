@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
+import { useModalDialog } from '../../hooks/useModalDialog.js';
 import { Button } from './Button.jsx';
 
 // The native <dialog> traps focus, closes on Escape and returns focus afterwards.
@@ -6,11 +7,7 @@ export function ConfirmationDialog({ title, message, confirmLabel, busy, onConfi
   const ref = useRef(null);
   const titleId = useId();
 
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useModalDialog(ref);
 
   return (
     <dialog

@@ -18,6 +18,11 @@ export function createApp({ clientDist } = {}) {
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+  // Responses hold personal data, so browsers and proxies must not keep a copy.
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use('/api', csrfProtection);
 
   app.use('/api/health', healthRouter);

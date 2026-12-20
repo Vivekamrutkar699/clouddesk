@@ -42,6 +42,14 @@ General
 - Narrow the window to phone width: the menu button opens the navigation.
 - Use only the keyboard (Tab, Enter, Escape) to open a ticket and comment.
 - Stop the API and reload: an error with "Try again" appears.
+- Delete dialog and phone menu: open one with the keyboard and press Escape. Focus goes back to
+  the button that opened it.
+- Charts that fail to load: in the browser's developer tools (Network tab), block the request for
+  the file whose name starts with `DashboardCharts` (or `Charts`) and reload the dashboard. The cards
+  and recent tickets stay, and a "Charts could not be loaded" panel with "Reload page" replaces
+  the charts. Unblock it and reload to get the charts back.
+- Login limit: five wrong passwords in a row are fine; 21 wrong attempts from one address in
+  15 minutes give "Too many attempts". Correct logins do not count towards the limit.
 
 ## Test database
 Server tests need a running MongoDB and `MONGODB_TEST_URI` in `server/.env`, for example

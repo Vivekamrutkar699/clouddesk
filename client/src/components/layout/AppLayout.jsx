@@ -1,17 +1,14 @@
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useModalDialog } from '../../hooks/useModalDialog.js';
 import { Header } from './Header.jsx';
 import { Sidebar } from './Sidebar.jsx';
 
 function MobileMenu({ role, pathname, onClose }) {
   const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useModalDialog(ref);
 
   return (
     <dialog
