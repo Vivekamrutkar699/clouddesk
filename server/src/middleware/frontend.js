@@ -21,9 +21,11 @@ export function serveFrontend(app, dir) {
   app.use(express.static(dir, { index: false, redirect: false }));
 
   // React Router paths such as /tickets/new have no file behind them: send the app and let
-  // the browser route. A path with an extension is a file request, so a missing one stays a 404.
+  // the browser route. A last segment with a dot (app.js, favicon.ico, .gitkeep) is a file
+  // request, so a missing one stays a 404.
   app.use((req, res, next) => {
-    const isPage = (req.method === 'GET' || req.method === 'HEAD') && path.extname(req.path) === '';
+    const isPage =
+      (req.method === 'GET' || req.method === 'HEAD') && !path.basename(req.path).includes('.');
     if (!isPage) return next();
 
     res.sendFile(indexFile, { headers: { 'Cache-Control': 'no-cache' } }, (error) => {

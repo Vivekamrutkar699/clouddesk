@@ -54,6 +54,36 @@ Each run uses its own database, named from `MONGODB_TEST_URI` (`clouddesk_<proce
 and drops it at the end, so overlapping runs do not delete each other's data. The database user
 needs permission to create and drop these. A run that is killed can leave its database behind.
 
+## Manual check: production build (PowerShell)
+Runs the real production entry point against a scratch local database. It skips `server/.env`,
+so nothing from your development or Atlas settings is used. Use a local MongoDB only.
+
+```powershell
+npm run build
+$env:NODE_ENV = 'production'
+$env:PORT = '4000'
+$env:MONGODB_URI = 'mongodb://127.0.0.1:27017/clouddesk_prodcheck_test'
+$env:JWT_SECRET = -join ((1..48) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+$env:CLIENT_ORIGIN = 'http://localhost:4000'
+node server/src/start.production.js
+```
+
+Leave it running, open http://localhost:4000 in Chrome or Firefox and check:
+1. The login page appears. Register an account: you land on the dashboard.
+2. Open `/tickets/new`, then press F5: the page reloads instead of showing an error.
+3. Open `/api/nope`: JSON with `NOT_FOUND`. Open `/assets/missing.js`: a 404.
+4. In the browser's developer tools, the `clouddesk_token` cookie is `HttpOnly` and `Secure`.
+5. With `CLIENT_ORIGIN` set to another address, registering fails with `CSRF_REJECTED`.
+
+Stop it with Ctrl+C. In a new terminal, delete the scratch database, and close the old one so
+its settings are gone (the variables above only exist in that window):
+
+```powershell
+mongosh clouddesk_prodcheck_test --eval "db.dropDatabase()"
+```
+
+Rename `client/dist` and start again: it exits with `Run "npm run build" first`. Rename it back.
+
 ## Manual check: tickets (PowerShell, with `npm run dev` running)
 Needs the accounts from `npm run seed`. This creates a ticket in your development database
 and soft-deletes it at the end.

@@ -1,16 +1,32 @@
 # Architecture
 
+Development:
 ```
 Browser ──> Vite dev server :5173 ──/api proxy──> Express :4000 ──> MongoDB
+```
+
+Production (`npm run build`, then `npm start`):
+```
+Browser ──> Express :4000 ──> MongoDB
+              ├ /api/*  the API
+              └ the rest: files from client/dist, or index.html for React Router paths
 ```
 
 ## Request flow
 
 ```
-helmet → JSON parser → cookie parser → CSRF check → route
+helmet → JSON parser → cookie parser → CSRF check (/api only) → route
   → rate limit → Zod validation → controller → service → Mongoose
   → errors go to one central error handler
 ```
+
+Order in `app.js`: API routers, then a JSON 404 for any other `/api/...` path, then (production
+only) `middleware/frontend.js`, then the general JSON 404. The frontend part serves `/assets`
+with long caching (file names contain a hash), other files in `client/dist`, and `index.html`
+for GET and HEAD requests whose last path segment has no dot. A missing file such as
+`/assets/old.js` is a 404, never the page. `server.js` refuses to start in production without
+`client/dist/index.html`. The browser uses one origin, so the relative `/api` URL, the cookie
+and the CSRF check work as in development; `CLIENT_ORIGIN` must be that origin.
 
 ## Authentication
 1. Register or login: the password is hashed or compared with bcrypt (12 rounds).

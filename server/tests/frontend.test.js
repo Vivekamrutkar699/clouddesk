@@ -57,19 +57,6 @@ describe('the built app', () => {
 });
 
 describe('paths that are not pages', () => {
-  it.each([
-    ['/api/nope'],
-    ['/api'],
-    ['/api/tickets/extra/segments/here'],
-  ])('answers an unknown API path %s with the JSON 404', async (path) => {
-    const res = await request(app).get(path).set(BROWSER_HEADERS);
-
-    // Without a login the real routes answer 401, so only truly unknown paths are checked here.
-    expect([401, 404]).toContain(res.status);
-    expect(res.headers['content-type']).toContain('application/json');
-    expect(res.text).not.toContain('<div id="root">');
-  });
-
   it.each(['/api/nope', '/api/auth/nope', '/api'])(
     'answers %s with exactly the JSON 404 for GET and for POST',
     async (path) => {

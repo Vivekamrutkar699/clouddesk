@@ -45,6 +45,30 @@ production: it refuses to start if the shell or `server/.env` sets anything else
 overrides `.env`, so `$env:NODE_ENV='production'` works with a development `.env`.
 `npm run seed` has no default.
 
+## Running in production
+
+```bash
+npm run build
+npm start
+```
+
+`npm start` serves the built interface and the API from one address (port 4000 unless `PORT` says
+otherwise). It stops with a message if `client/dist` does not exist, so build first. Unknown
+`/api/...` paths return the JSON 404; other paths without a file ending (such as `/tickets/new`)
+return the app, so a page refresh works.
+
+- **`CLIENT_ORIGIN` must be exactly the address people open**, for example
+  `https://desk.example.com`, with no path. The CSRF check compares it with the browser's `Origin`
+  header, so a wrong value makes every login, registration and other write fail with
+  `CSRF_REJECTED`. `server/.env` normally holds the development address (`http://localhost:5173`),
+  so set it in the shell for a production run. To try production on your own computer, use
+  `http://localhost:4000`.
+- `NODE_ENV` must not be `development`: `npm start` refuses it. Remove it from `.env` or set
+  `$env:NODE_ENV='production'`.
+- In production the session cookie is `Secure`, so a real deployment needs HTTPS. Chrome and
+  Firefox also accept it on `http://localhost`; Safari does not.
+- Behind a reverse proxy, Express's `trust proxy` setting needs configuring for the rate limit.
+
 ## Using the application
 
 | Page | Path | Notes |
@@ -125,7 +149,7 @@ a ticket created before 05:30 counts towards the previous date.
 
 - The API does not take a ticket version. The interface re-reads a ticket before saving and
   stops if it changed, which leaves a very small window in which another save can be overwritten.
-- `npm start` serves the API only; it does not yet serve the built interface.
+- Missing files under `/assets` return the JSON 404 rather than a plain-text one.
 
 - Chart days are UTC rather than the viewer's time zone.
 - The dashboard does not refresh by itself; reopen or reload the page.
