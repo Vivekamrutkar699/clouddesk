@@ -106,6 +106,19 @@ describe('ownership', () => {
     expect(search.body.data.tickets).toEqual([]);
   });
 
+  it('returns only own matches, and counts only them, when searching with a filter', async () => {
+    await createTicket(alice, { title: 'VPN fails for Alice' });
+    await createTicket(bob, { title: 'VPN fails for Bob' });
+    const query = '/api/tickets?search=vpn&status=open';
+
+    // Both tickets match the query: the agent sees the two of them.
+    expect((await agent.get(query)).body.data.pagination.total).toBe(2);
+
+    const res = await bob.get(query);
+    expect(titles(res)).toEqual(['VPN fails for Bob']);
+    expect(res.body.data.pagination).toEqual({ page: 1, limit: 10, total: 1, totalPages: 1 });
+  });
+
   it('cannot be widened with a createdBy parameter', async () => {
     const res = await bob.get(`/api/tickets?createdBy=${alice.id}`);
 

@@ -35,3 +35,34 @@ After isolation was implemented:
 
 ### Evidence
 [Actual screenshots and Git commit references.]
+
+## Activity 2 — Ticket Authorization Review
+
+### Objective
+Review authentication, ownership checks,
+role-based permissions and API security.
+
+### AI Assistance
+CodeZero reviewed all ticket endpoints and
+the centralized visibleTo authorization function.
+
+### Findings
+No confirmed authorization vulnerabilities were
+identified during the code review.
+
+Three regression testing gaps were identified:
+- Employee ownership with search and filters.
+- Soft-deleted tickets with search and filters.
+- Authorization after an agent's role changes.
+
+### Changes
+[Record the regression tests implemented.]
+
+### Independent Verification
+[Record actual test results and inspected files.]
+
+### Final Outcome
+[Record confirmed results.]
+
+### Evidence
+[Actual screenshots and Git commits.]

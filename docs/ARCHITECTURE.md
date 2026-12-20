@@ -43,6 +43,22 @@ create ──> open <──> in_progress
 - Agent-only routes use `requireRole('agent')` and return 403.
 - `optimisticConcurrency` turns two overlapping updates into a 409 for the second.
 
+## Frontend
+
+```
+main.jsx (BrowserRouter)
+ └ App: ToastProvider → AuthProvider → routes
+    SessionGate (waits for GET /auth/me)
+     ├ GuestRoute: login, register
+     └ ProtectedRoute → AppLayout (sidebar, header) → pages
+pages → components → api/*.js → Axios client → /api
+```
+
+- The session is only the HttpOnly cookie. `AuthProvider` holds the user in memory.
+- A 401 from any request except login and `/auth/me` returns the user to the login page.
+- `useLoad` loads data and ignores responses that arrive out of date.
+- Route guards and hidden controls are for usability; the server enforces permissions.
+
 ## Database
 - `server.js` connects and builds indexes before it starts listening, and exits if it cannot.
   The message says which of the two failed, and never includes the connection string.

@@ -22,6 +22,11 @@ This is a technical assessment: the owner must be able to explain every part of 
 - Never pass a request body straight into a MongoDB query; pick validated fields.
 - No extra abstraction layers or unrequested features.
 
+## Client
+- Network calls go through `client/src/api/`; never store tokens in web storage.
+- `client/src/utils/constants.js` mirrors the server's enums and limits: change both together.
+- Tests replace only the Axios adapter (`client/src/test/fakeServer.js`).
+
 ## Specification summary
 Roles:
 - `employee`: public registration only ever creates this role. Sees and comments on own tickets only.
@@ -48,7 +53,7 @@ API:
 - (done) `/api/tickets`: list (pagination, search, sort, filters), create; `/:id` get, patch, soft delete; `/:id/comments`
 - `/api/users/agents` (done), `/api/dashboard/stats` (Phase 5)
 
-Phases: 1 setup, 2 auth, 3 ticket backend (1 to 3 done), 4 React UI, 5 dashboard and demo data,
+Phases: 1 setup, 2 auth, 3 ticket backend, 4 React UI (1 to 4 done), 5 dashboard and demo data,
 6 testing and security review, 7 documentation and submission.
 
 ## Security

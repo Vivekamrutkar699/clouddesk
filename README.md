@@ -2,7 +2,8 @@
 
 IT Incident & Service Request Management System.
 
-> Work in progress: authentication and the ticket API are in place. The user interface is not built yet.
+> Work in progress: authentication, the ticket API and the web interface are in place. Dashboard statistics and
+> analytics are not built yet.
 > Full documentation is completed in Phase 7.
 
 ## Requirements
@@ -39,6 +40,19 @@ Open http://localhost:5173.
 production: it refuses to start if the shell or `server/.env` sets anything else. A shell value
 overrides `.env`, so `$env:NODE_ENV='production'` works with a development `.env`.
 `npm run seed` has no default.
+
+## Using the application
+
+| Page | Path | Notes |
+| --- | --- | --- |
+| Log in, register | `/login`, `/register` | Registration creates employee accounts |
+| Dashboard | `/` | Five newest tickets |
+| Ticket list | `/tickets` | Search, filters, sorting, pages; filters are kept in the URL |
+| Create ticket | `/tickets/new` | |
+| Ticket details | `/tickets/:id` | Comments and history; agents also manage and delete |
+| Profile | `/profile` | Read only |
+
+Use `http://localhost:5173` exactly: the CSRF check rejects other addresses such as `127.0.0.1`.
 
 ## Authentication API
 
@@ -80,6 +94,10 @@ POST, PATCH and DELETE requests need a matching `Origin` header and `X-CSRF-Prot
 - Ticket and comment creation are not rate limited. A ticket holds at most 500 comments.
 - A ticket's title, description, type and category cannot be edited, comments cannot be changed,
   and a deleted ticket cannot be restored through the API.
+
+- The API does not take a ticket version. The interface re-reads a ticket before saving and
+  stops if it changed, which leaves a very small window in which another save can be overwritten.
+- `npm start` serves the API only; it does not yet serve the built interface.
 
 ## Deferred improvements
 - Graceful shutdown: on `SIGINT` or `SIGTERM`, close the HTTP server and disconnect from MongoDB.

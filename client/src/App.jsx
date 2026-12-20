@@ -1,40 +1,41 @@
-import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { api } from './api/client.js';
+import { Route, Routes } from 'react-router-dom';
+import { AppLayout } from './components/layout/AppLayout.jsx';
+import { AuthProvider } from './context/AuthProvider.jsx';
+import { ToastProvider } from './context/ToastProvider.jsx';
+import { CreateTicketPage } from './pages/CreateTicketPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
+import { TicketDetailsPage } from './pages/TicketDetailsPage.jsx';
+import { TicketListPage } from './pages/TicketListPage.jsx';
+import { GuestRoute, ProtectedRoute, SessionGate } from './routes/guards.jsx';
 
-const STATES = {
-  checking: { Icon: LoaderCircle, text: 'Checking API connection…', style: 'text-muted' },
-  online: { Icon: CircleCheck, text: 'API connected', style: 'text-green-700' },
-  databaseDown: {
-    Icon: CircleAlert,
-    text: 'API is running, but the database is unavailable',
-    style: 'text-red-700',
-  },
-  offline: { Icon: CircleAlert, text: 'Cannot reach the API', style: 'text-red-700' },
-};
-
+// The router itself is added in main.jsx, so tests can supply their own.
 export default function App() {
-  const [status, setStatus] = useState('checking');
-
-  useEffect(() => {
-    api
-      .get('/health')
-      .then(() => setStatus('online'))
-      .catch((error) => setStatus(error.response?.status === 503 ? 'databaseDown' : 'offline'));
-  }, []);
-
-  const { Icon, text, style } = STATES[status];
-
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8">
-        <h1 className="text-2xl font-semibold">CloudDesk</h1>
-        <p className="mt-1 text-muted">IT Incident &amp; Service Request Management</p>
-        <p role="status" className={`mt-6 flex items-center gap-2 text-sm font-medium ${style}`}>
-          <Icon aria-hidden="true" className="size-5" />
-          {text}
-        </p>
-      </div>
-    </main>
+    <ToastProvider>
+      <AuthProvider>
+        <Routes>
+          <Route element={<SessionGate />}>
+            <Route element={<GuestRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/tickets" element={<TicketListPage />} />
+                <Route path="/tickets/new" element={<CreateTicketPage />} />
+                <Route path="/tickets/:id" element={<TicketDetailsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

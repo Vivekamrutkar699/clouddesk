@@ -163,7 +163,47 @@ describe('assignment and activity history', () => {
   });
 });
 
+describe('role revocation', () => {
+  it('forbids agent-only operations to the same cookie once the agent is demoted', async () => {
+    expect((await agent.get('/api/users/agents')).status).toBe(200);
+
+    await User.updateOne({ _id: agent.id }, { role: 'employee' });
+    const responses = [
+      await agent.patch(url, { priority: 'critical' }),
+      await agent.delete(url),
+      await agent.get('/api/users/agents'),
+    ];
+
+    for (const res of responses) {
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('FORBIDDEN');
+    }
+    expect(await Ticket.findById(ticket.id)).toMatchObject({
+      priority: 'medium',
+      deletedAt: null,
+    });
+  });
+});
+
 describe('soft deletion', () => {
+  it('drops a deleted ticket from filtered searches and their totals', async () => {
+    const query = '/api/tickets?search=laptop&status=open';
+    for (const user of [agent, employee]) {
+      const before = await user.get(query);
+      expect(before.body.data.tickets.map((t) => t.id)).toEqual([ticket.id]);
+      expect(before.body.data.pagination.total).toBe(1);
+    }
+
+    expect((await agent.delete(url)).status).toBe(200);
+
+    for (const user of [agent, employee]) {
+      const after = await user.get(query);
+      expect(after.status).toBe(200);
+      expect(after.body.data.tickets).toEqual([]);
+      expect(after.body.data.pagination.total).toBe(0);
+    }
+  });
+
   it('keeps the record but removes it from normal access', async () => {
     expect((await agent.delete(url)).status).toBe(200);
 

@@ -5,6 +5,36 @@ Run `npm test` from the repository root.
 - Server: Vitest and Supertest (`server/tests/`)
 - Client: Vitest and React Testing Library
 
+Client tests run the real app and replace only the Axios network layer. They do not check
+layout or native dialog behaviour, so also use the browser checklist below.
+
+## Manual check: browser
+Run `npm run seed` and `npm run dev`, then open http://localhost:5173. Creates real data in
+your development database.
+
+Employee
+1. Open `/tickets` while signed out: the login page appears.
+2. Submit the empty login form: both fields show errors.
+3. Register a new account: you land on "My Tickets".
+4. Create a ticket. First submit it empty, then fill it in: the ticket page opens.
+5. Add a comment. There is no "Manage ticket" panel.
+6. Reload the page: you stay signed in. Log out.
+
+Agent
+1. Log in with the seeded agent: the menu says "All Tickets" and the new ticket is listed.
+2. Try search, each filter, sorting and "Clear filters".
+3. Assign the ticket, set it to "In progress" and save: the history records both.
+4. Set "Resolved" without text (error), then with a resolution.
+5. Reopen it: the resolution disappears and stays in the history.
+6. Open the ticket in two tabs, save a change in one, then save in the other: nothing is
+   overwritten and a reload button appears.
+7. Delete it: Escape cancels; confirming removes it from the list.
+
+General
+- Narrow the window to phone width: the menu button opens the navigation.
+- Use only the keyboard (Tab, Enter, Escape) to open a ticket and comment.
+- Stop the API and reload: an error with "Try again" appears.
+
 ## Test database
 Server tests need a running MongoDB and `MONGODB_TEST_URI` in `server/.env`, for example
 `mongodb://127.0.0.1:27017/clouddesk_test`. Tests **delete data** in it, and refuse to run
