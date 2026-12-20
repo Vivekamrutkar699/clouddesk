@@ -1,3 +1,5 @@
+import { AppError } from '../utils/AppError.js';
+
 export function notFoundHandler(req, res) {
   res.status(404).json({
     success: false,
@@ -8,6 +10,11 @@ export function notFoundHandler(req, res) {
 // Express recognises an error handler by its four arguments, so `next` must stay.
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
+  if (err instanceof AppError) {
+    const { status, code, message, details } = err;
+    return res.status(status).json({ success: false, error: { code, message, details } });
+  }
+
   const status = err.status ?? 500;
 
   if (status >= 500) console.error(err);

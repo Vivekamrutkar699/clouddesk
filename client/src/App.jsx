@@ -5,6 +5,11 @@ import { api } from './api/client.js';
 const STATES = {
   checking: { Icon: LoaderCircle, text: 'Checking API connection…', style: 'text-muted' },
   online: { Icon: CircleCheck, text: 'API connected', style: 'text-green-700' },
+  databaseDown: {
+    Icon: CircleAlert,
+    text: 'API is running, but the database is unavailable',
+    style: 'text-red-700',
+  },
   offline: { Icon: CircleAlert, text: 'Cannot reach the API', style: 'text-red-700' },
 };
 
@@ -15,7 +20,7 @@ export default function App() {
     api
       .get('/health')
       .then(() => setStatus('online'))
-      .catch(() => setStatus('offline'));
+      .catch((error) => setStatus(error.response?.status === 503 ? 'databaseDown' : 'offline'));
   }, []);
 
   const { Icon, text, style } = STATES[status];

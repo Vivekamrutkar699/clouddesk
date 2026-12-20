@@ -14,6 +14,13 @@ describe('startup page', () => {
     expect(api.get).toHaveBeenCalledWith('/health');
   });
 
+  it('reports a database outage separately', async () => {
+    vi.spyOn(api, 'get').mockRejectedValue({ response: { status: 503 } });
+    render(<App />);
+
+    expect(await screen.findByText(/database is unavailable/)).toBeInTheDocument();
+  });
+
   it('shows an error when the API is unreachable', async () => {
     vi.spyOn(api, 'get').mockRejectedValue(new Error('Network Error'));
     render(<App />);
