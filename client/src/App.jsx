@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout.jsx';
 import { AuthProvider } from './context/AuthProvider.jsx';
 import { ToastProvider } from './context/ToastProvider.jsx';
+import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
 import { CreateTicketPage } from './pages/CreateTicketPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -30,6 +31,9 @@ export default function App() {
                 <Route path="/tickets/new" element={<CreateTicketPage />} />
                 <Route path="/tickets/:id" element={<TicketDetailsPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route element={<ProtectedRoute role="agent" />}>
+                  <Route path="/analytics" element={<AnalyticsPage />} />
+                </Route>
               </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />

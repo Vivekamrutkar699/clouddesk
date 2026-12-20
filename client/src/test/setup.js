@@ -10,6 +10,13 @@ HTMLDialogElement.prototype.close ??= function close() {
   this.removeAttribute('open');
 };
 
+// Charts watch their container's size; jsdom has no layout to watch.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

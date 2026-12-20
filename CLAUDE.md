@@ -51,9 +51,9 @@ API:
 - `/api/auth`: register, login, logout, me (done)
 - `/api/health` (done)
 - (done) `/api/tickets`: list (pagination, search, sort, filters), create; `/:id` get, patch, soft delete; `/:id/comments`
-- `/api/users/agents` (done), `/api/dashboard/stats` (Phase 5)
+- `/api/users/agents` (done), `/api/dashboard/stats` (done)
 
-Phases: 1 setup, 2 auth, 3 ticket backend, 4 React UI (1 to 4 done), 5 dashboard and demo data,
+Phases: 1 setup, 2 auth, 3 ticket backend, 4 React UI, 5 dashboard and demo data (1 to 5 done),
 6 testing and security review, 7 documentation and submission.
 
 ## Security

@@ -30,6 +30,14 @@ Agent
    overwritten and a reload button appears.
 7. Delete it: Escape cancels; confirming removes it from the list.
 
+Dashboard and analytics
+1. `npm run seed` twice: the second run reports 0 demo tickets created.
+2. As the seeded employee, note the four cards. They match "My Tickets" with each status filter.
+3. There is no Analytics link, and typing `/analytics` is refused.
+4. As the seeded agent, the totals are larger. Open Analytics.
+5. Delete a ticket and return to the dashboard: the total drops by one.
+6. Register a new employee: the dashboard shows zeros and "No tickets yet".
+
 General
 - Narrow the window to phone width: the menu button opens the navigation.
 - Use only the keyboard (Tab, Enter, Escape) to open a ticket and comment.

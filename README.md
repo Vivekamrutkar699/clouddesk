@@ -2,8 +2,8 @@
 
 IT Incident & Service Request Management System.
 
-> Work in progress: authentication, the ticket API and the web interface are in place. Dashboard statistics and
-> analytics are not built yet.
+> Work in progress: the application features are in place. Testing review, final documentation and submission
+> preparation remain.
 > Full documentation is completed in Phase 7.
 
 ## Requirements
@@ -31,6 +31,10 @@ npm run seed
 The script skips accounts that already exist, never changes their password or role,
 and refuses to run when `NODE_ENV=production`.
 
+With `NODE_ENV=development` it also adds 14 fictional tickets (`CD-5EED01` to `CD-5EED0E`),
+dated within the seven days before the first run. They have fixed ids, so running the script
+again adds nothing and never changes or restores an existing ticket.
+
 ```bash
 npm run dev
 ```
@@ -46,7 +50,8 @@ overrides `.env`, so `$env:NODE_ENV='production'` works with a development `.env
 | Page | Path | Notes |
 | --- | --- | --- |
 | Log in, register | `/login`, `/register` | Registration creates employee accounts |
-| Dashboard | `/` | Five newest tickets |
+| Dashboard | `/` | Counts, charts and five newest tickets, scoped by role |
+| Analytics | `/analytics` | Agents only |
 | Ticket list | `/tickets` | Search, filters, sorting, pages; filters are kept in the URL |
 | Create ticket | `/tickets/new` | |
 | Ticket details | `/tickets/:id` | Comments and history; agents also manage and delete |
@@ -84,6 +89,29 @@ with `-` for descending; default `-createdAt`).
 
 POST, PATCH and DELETE requests need a matching `Origin` header and `X-CSRF-Protection: 1`.
 
+## Dashboard API
+
+`GET /api/dashboard/stats` takes no parameters. Employees get figures for their own tickets,
+agents for all tickets. Deleted tickets are never counted.
+
+```json
+{
+  "success": true,
+  "data": {
+    "totals": { "total": 14, "open": 7, "inProgress": 3, "resolved": 4 },
+    "byStatus": [{ "key": "open", "count": 7 }],
+    "byPriority": [{ "key": "low", "count": 3 }],
+    "byCategory": [{ "key": "hardware", "count": 4 }],
+    "daily": { "timezone": "UTC", "days": [{ "date": "2026-12-14", "count": 2 }] },
+    "recentTickets": []
+  }
+}
+```
+
+Each list holds every allowed value, zeros included (shortened above). `daily.days` always has
+seven entries: today and the six days before it, as **UTC** calendar days. In India (UTC+5:30)
+a ticket created before 05:30 counts towards the previous date.
+
 ## Known limitations
 - Logout clears the cookie but cannot revoke a copied token, which stays valid until it expires.
 - The rate limit (20 register or login attempts per 15 minutes per IP) is held in memory.
@@ -98,6 +126,11 @@ POST, PATCH and DELETE requests need a matching `Origin` header and `X-CSRF-Prot
 - The API does not take a ticket version. The interface re-reads a ticket before saving and
   stops if it changed, which leaves a very small window in which another save can be overwritten.
 - `npm start` serves the API only; it does not yet serve the built interface.
+
+- Chart days are UTC rather than the viewer's time zone.
+- The dashboard does not refresh by itself; reopen or reload the page.
+- Demo ticket dates are fixed when first created, so a week later the 7-day chart no longer
+  shows them.
 
 ## Deferred improvements
 - Graceful shutdown: on `SIGINT` or `SIGTERM`, close the HTTP server and disconnect from MongoDB.

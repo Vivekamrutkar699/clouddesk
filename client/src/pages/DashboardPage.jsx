@@ -1,21 +1,26 @@
 import { CirclePlus } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
+import { getDashboardStats } from '../api/dashboard.js';
 import { getErrorMessage } from '../api/errors.js';
-import { listTickets } from '../api/tickets.js';
 import { Button } from '../components/common/Button.jsx';
 import { PageHeader } from '../components/common/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States.jsx';
+import { StatCards } from '../components/dashboard/StatCards.jsx';
 import { TicketTable } from '../components/tickets/TicketTable.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLoad } from '../hooks/useLoad.js';
 
+// The chart library is large, so it is only downloaded when charts are shown.
+const DashboardCharts = lazy(() => import('../components/dashboard/DashboardCharts.jsx'));
+
 export function DashboardPage() {
   const { user } = useAuth();
   const agent = user.role === 'agent';
-  const recent = useLoad(() => listTickets({ limit: 5, sort: '-createdAt' }), 'recent');
+  const { data: stats, error, loading, reload } = useLoad(getDashboardStats, 'stats');
   const intro = agent
-    ? 'Here are the newest tickets from across the organisation.'
-    : 'Here are your latest tickets.';
+    ? 'Here is what is happening across the organisation.'
+    : 'Here is how your tickets are doing.';
 
   return (
     <>
@@ -24,20 +29,33 @@ export function DashboardPage() {
           <CirclePlus aria-hidden="true" className="size-4" /> New ticket
         </Button>
       </PageHeader>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">Recent tickets</h2>
-        <Link to="/tickets" className="text-sm font-medium text-primary">
-          View all
-        </Link>
-      </div>
-      {recent.loading && <LoadingSkeleton label="Loading recent tickets" />}
-      {recent.error && <ErrorState message={getErrorMessage(recent.error)} onRetry={recent.reload} />}
-      {recent.data &&
-        (recent.data.tickets.length === 0 ? (
-          <EmptyState title="No tickets yet" message="New tickets will appear here." />
-        ) : (
-          <TicketTable tickets={recent.data.tickets} showRequester={agent} />
-        ))}
+      {loading && <LoadingSkeleton rows={8} label="Loading dashboard" />}
+      {error && <ErrorState message={getErrorMessage(error)} onRetry={reload} />}
+      {stats && (
+        <div className="space-y-4">
+          <StatCards totals={stats.totals} />
+          {stats.totals.total === 0 ? (
+            <EmptyState title="No tickets yet" message="Charts appear once there is a ticket." />
+          ) : (
+            <>
+              <Suspense fallback={<LoadingSkeleton label="Loading charts" />}>
+                <DashboardCharts stats={stats} />
+              </Suspense>
+              <section aria-labelledby="recent-heading">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 id="recent-heading" className="font-semibold">
+                    Recent tickets
+                  </h2>
+                  <Link to="/tickets" className="text-sm font-medium text-primary">
+                    View all
+                  </Link>
+                </div>
+                <TicketTable tickets={stats.recentTickets} showRequester={agent} />
+              </section>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

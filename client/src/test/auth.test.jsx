@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AuthContext } from '../context/contexts.js';
 import { ProtectedRoute } from '../routes/guards.jsx';
 import { fakeServer, failure, reply } from './fakeServer.js';
-import { agent, employee, makeTicket, page, press, renderApp, session, TICKET_ID, type } from './fixtures.jsx';
+import { agent, emptyStats, employee, makeStats, page, press, renderApp, session, TICKET_ID, type } from './fixtures.jsx';
 
 const heading = (name) => screen.findByRole('heading', { level: 1, name });
 const unauthenticated = failure(401, 'UNAUTHENTICATED', 'Please log in to continue');
@@ -91,7 +91,7 @@ describe('registration', () => {
 
 describe('session', () => {
   it('shows a loading state, then restores the session', async () => {
-    fakeServer({ ...session(employee), 'GET /tickets': page([]) });
+    fakeServer({ ...session(employee), 'GET /dashboard/stats': reply(emptyStats()) });
     renderApp('/');
 
     expect(screen.getByRole('status', { name: 'Restoring your session' })).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe('session', () => {
     let online = false;
     fakeServer({
       'GET /auth/me': () => (online ? reply({ user: employee }) : failure(503, 'X', 'The database is not reachable')),
-      'GET /tickets': page([]),
+      'GET /dashboard/stats': reply(emptyStats()),
     });
     renderApp('/');
 
@@ -132,7 +132,7 @@ describe('session', () => {
   it('logs out through the API', async () => {
     const server = fakeServer({
       ...session(employee),
-      'GET /tickets': page([makeTicket()]),
+      'GET /dashboard/stats': reply(makeStats()),
       'POST /auth/logout': reply(null),
     });
     renderApp('/');
@@ -146,7 +146,7 @@ describe('session', () => {
   it('stays signed in if the server could not end the session', async () => {
     fakeServer({
       ...session(employee),
-      'GET /tickets': page([]),
+      'GET /dashboard/stats': reply(emptyStats()),
       'POST /auth/logout': failure(500, 'INTERNAL_ERROR', 'Something went wrong'),
     });
     renderApp('/');

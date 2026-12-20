@@ -59,6 +59,16 @@ pages → components → api/*.js → Axios client → /api
 - `useLoad` loads data and ignores responses that arrive out of date.
 - Route guards and hidden controls are for usability; the server enforces permissions.
 
+## Dashboard statistics
+`services/dashboard.service.js` runs two queries, both filtered by `visibleTo(user)`:
+
+1. One aggregation: `$match` the visible tickets, then `$facet` into counts by status,
+   priority, category, and creation day (last 7 UTC days only).
+2. A `find` for the five newest tickets.
+
+The service adds the zero entries MongoDB does not return. The total is the sum of the status
+counts, so they cannot disagree. Recharts is loaded only when charts are shown.
+
 ## Database
 - `server.js` connects and builds indexes before it starts listening, and exits if it cannot.
   The message says which of the two failed, and never includes the connection string.

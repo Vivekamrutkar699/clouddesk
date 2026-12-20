@@ -1,10 +1,11 @@
-import { CirclePlus, LayoutDashboard, LifeBuoy, Ticket, UserRound } from 'lucide-react';
+import { ChartColumn, CirclePlus, LayoutDashboard, LifeBuoy, Ticket, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const linksFor = (role) => [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard },
   { to: '/tickets', label: role === 'agent' ? 'All Tickets' : 'My Tickets', Icon: Ticket },
   { to: '/tickets/new', label: 'Create Ticket', Icon: CirclePlus },
+  ...(role === 'agent' ? [{ to: '/analytics', label: 'Analytics', Icon: ChartColumn }] : []),
   { to: '/profile', label: 'Profile', Icon: UserRound },
 ];
 

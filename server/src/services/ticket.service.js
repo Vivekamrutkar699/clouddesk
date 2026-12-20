@@ -15,7 +15,7 @@ const DETAIL_PEOPLE = [
 const notFound = () => new AppError(404, 'TICKET_NOT_FOUND', 'Ticket not found');
 
 // The single definition of "which tickets may this user touch". Every read and write uses it.
-function visibleTo(user) {
+export function visibleTo(user) {
   const filter = { deletedAt: null };
   if (user.role !== 'agent') filter.createdBy = user._id;
   return filter;
