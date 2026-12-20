@@ -207,6 +207,49 @@ describe('listing, filtering and pagination', () => {
   ])('rejects the query %s', async (query) => {
     expect((await agent.get(`/api/tickets?${query}`)).status).toBe(400);
   });
+
+  it.each([
+    'page=100001',
+    'page=99999999999999999999',
+    'page=1.5',
+    'page=1e2',
+    'page=0x10',
+    'page=%2B3',
+    'page=%203',
+    'page=',
+    'page=1&page=2',
+    'limit=1.5',
+    'limit=1e1',
+    'limit=',
+    'status=',
+    'status=OPEN',
+    'status=open,resolved',
+    'priority=URGENT',
+    'category=Hardware',
+    'type=',
+    'sort=',
+    'sort=-status',
+    '__proto__[x]=1',
+    'constructor=1',
+    'createdBy=x',
+  ])('also rejects the odd query %s with the standard validation error', async (query) => {
+    const res = await agent.get(`/api/tickets?${query}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('accepts the largest page number, and answers a page past the end truthfully', async () => {
+    const last = await agent.get('/api/tickets?page=100000');
+    const beyond = await agent.get('/api/tickets?limit=2&page=5');
+
+    for (const res of [last, beyond]) {
+      expect(res.status).toBe(200);
+      expect(res.body.data.tickets).toEqual([]);
+    }
+    expect(last.body.data.pagination).toEqual({ page: 100000, limit: 10, total: 3, totalPages: 1 });
+    expect(beyond.body.data.pagination).toEqual({ page: 5, limit: 2, total: 3, totalPages: 2 });
+  });
 });
 
 describe('comments', () => {

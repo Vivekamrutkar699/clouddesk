@@ -23,8 +23,10 @@ function readFilters(params) {
   }
   const search = params.get('search')?.trim().slice(0, 100);
   if (search) filters.search = search;
-  const page = Number(params.get('page'));
-  filters.page = Number.isInteger(page) && page > 0 && page <= 100000 ? page : 1;
+  // Plain digits only, like the server. Number() alone would also accept "1e2" or "0x10".
+  const rawPage = params.get('page') ?? '';
+  const page = /^\d+$/.test(rawPage) ? Number(rawPage) : 0;
+  filters.page = page > 0 && page <= 100000 ? page : 1;
   return filters;
 }
 

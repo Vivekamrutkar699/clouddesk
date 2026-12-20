@@ -121,7 +121,9 @@ describe('filters in the address', () => {
   });
 
   it('applies only the first of a repeated filter, and shows that one as selected', async () => {
-    const server = await openList('/tickets?status=open&status=resolved');
+    const server = fakeServer({ ...session(employee), 'GET /tickets': page([]) });
+    renderApp('/tickets?status=open&status=resolved');
+    await screen.findByText('No matching tickets');
 
     expect(lastParams(server)).toEqual({ ...BASE, status: 'open' });
     expect(screen.getByLabelText('Status')).toHaveValue('open');
