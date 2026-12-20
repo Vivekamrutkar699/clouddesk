@@ -22,6 +22,27 @@ Limitation: tokens are stateless. Logout only clears the browser's cookie, so a 
 keeps working until it expires (`JWT_EXPIRES_IN`). Revoking it would need server-side state,
 such as a token version on the user checked by `requireAuth`.
 
+## Ticket lifecycle
+
+```
+create ──> open <──> in_progress
+             \          /
+              resolved   (needs a resolution; reopen to open or in_progress)
+```
+
+- Any status can move to any other. Only agents change status.
+- Resolving sets `resolvedAt`; the resolution must be sent in the same request.
+- Reopening clears `resolvedAt` and `resolution`. The old text remains in `activity`.
+- Each real change to status, priority, assignment or resolution adds an `activity` entry
+  (actor, action, previous value, new value, time). Comments are listed separately.
+- Deleting sets `deletedAt`. The record stays but no request can reach it.
+
+## Ticket authorization
+- `visibleTo(user)` in `ticket.service.js` is the one rule used by every ticket query.
+- Another employee's ticket returns 404, the same as a missing one.
+- Agent-only routes use `requireRole('agent')` and return 403.
+- `optimisticConcurrency` turns two overlapping updates into a 409 for the second.
+
 ## Database
 - `server.js` connects and builds indexes before it starts listening, and exits if it cannot.
   The message says which of the two failed, and never includes the connection string.

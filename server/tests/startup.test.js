@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { connectDatabase, describeStartupError } from '../src/config/db.js';
+import { Ticket } from '../src/models/Ticket.js';
 import { User } from '../src/models/User.js';
 
 // Nothing here opens a connection: both database calls are replaced.
@@ -27,6 +28,14 @@ describe('database startup errors', () => {
     expect(text).toContain('MongoServerError, AuthenticationFailed');
     expect(text).not.toMatch(/hunter2|mongodb:/);
     expect(init).not.toHaveBeenCalled();
+  });
+
+  it('also waits for the ticket indexes', async () => {
+    vi.spyOn(mongoose, 'connect').mockResolvedValue(mongoose);
+    vi.spyOn(User, 'init').mockResolvedValue();
+    vi.spyOn(Ticket, 'init').mockRejectedValue(new Error('index build failed'));
+
+    expect((await failure()).stage).toBe('indexes');
   });
 
   it('reports an index failure separately from a connection failure', async () => {

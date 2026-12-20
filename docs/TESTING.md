@@ -16,7 +16,44 @@ Each run uses its own database, named from `MONGODB_TEST_URI` (`clouddesk_<proce
 and drops it at the end, so overlapping runs do not delete each other's data. The database user
 needs permission to create and drop these. A run that is killed can leave its database behind.
 
-## Manual check (Windows PowerShell, with `npm run dev` running)
+## Manual check: tickets (PowerShell, with `npm run dev` running)
+Needs the accounts from `npm run seed`. This creates a ticket in your development database
+and soft-deletes it at the end.
+
+```powershell
+$base = 'http://localhost:5173/api'
+$headers = @{ Origin = 'http://localhost:5173'; 'X-CSRF-Protection' = '1' }
+function Connect-Desk {
+  $email = Read-Host 'Email'; $password = Read-Host 'Password'
+  $json = @{ email = $email; password = $password } | ConvertTo-Json
+  Invoke-RestMethod "$base/auth/login" -Method Post -Headers $headers -ContentType 'application/json' -Body $json -SessionVariable s | Out-Null
+  $s
+}
+function Send-Desk($session, $method, $path, $data) {
+  $p = @{ Uri = "$base$path"; Method = $method; Headers = $headers; WebSession = $session }
+  if ($data) { $p.Body = $data | ConvertTo-Json; $p.ContentType = 'application/json' }
+  try { (Invoke-RestMethod @p).data } catch { Write-Host $_.ErrorDetails.Message }
+}
+
+$emp = Connect-Desk   # the seeded employee
+$agt = Connect-Desk   # the seeded agent
+
+$t = (Send-Desk $emp Post '/tickets' @{ title='VPN keeps dropping'; description='Every ten minutes.'; type='incident'; category='network' }).ticket
+Send-Desk $emp Patch "/tickets/$($t.id)" @{ status='resolved' }          # FORBIDDEN
+$agentId = (Send-Desk $agt Get '/users/agents').agents[0].id
+(Send-Desk $agt Patch "/tickets/$($t.id)" @{ status='in_progress'; assignedTo=$agentId }).ticket.status
+(Send-Desk $emp Post "/tickets/$($t.id)/comments" @{ message='Happened again.' }).ticket.comments.author.name
+Send-Desk $agt Patch "/tickets/$($t.id)" @{ status='resolved' }          # VALIDATION_ERROR
+(Send-Desk $agt Patch "/tickets/$($t.id)" @{ status='resolved'; resolution='Updated the client.' }).ticket.resolvedAt
+$r = (Send-Desk $agt Patch "/tickets/$($t.id)" @{ status='open' }).ticket
+$r | Format-List status, resolvedAt, resolution                          # open, both empty
+$r.activity | Format-Table action, previousValue, newValue
+Send-Desk $agt Get '/tickets/abc'                                        # INVALID_ID
+Send-Desk $agt Delete "/tickets/$($t.id)"
+Send-Desk $emp Get "/tickets/$($t.id)"                                   # TICKET_NOT_FOUND
+```
+
+## Manual check: authentication (Windows PowerShell, with `npm run dev` running)
 This creates a real account in your development database.
 
 ```powershell

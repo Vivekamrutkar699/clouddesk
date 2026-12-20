@@ -1,54 +1,37 @@
-# CodeZero Usage
+## Activity 1 — Backend Architecture and MongoDB Integration
 
-Record only activities actually performed with the Frigga CodeZero VS Code Extension.
-Leave an entry blank until you have done it.
+### AI Tool
+CodeZero VS Code Extension with Claude Code.
 
-## Activity 1
+### Objective
+Review backend architecture, database integration,
+configuration validation and authentication.
 
-- **Date:**
-- **Goal:**
-- **Prompt used:**
-- **Outcome:**
-- **Affected files:**
-- **My independent verification:**
-- **Evidence (screenshot, commit, test output):**
+### Findings and Improvements
+- Strengthened CLIENT_ORIGIN validation.
+- Improved database startup error reporting.
+- Validated test database names before connecting.
+- Hardened NODE_ENV, PORT and JWT expiration validation.
+- Investigated intermittent database-related test failures.
+- Introduced isolated databases for concurrent test runs.
+- Enforced production environment configuration.
 
-## Activity 2
+### Verification
+CodeZero reproduced interference between overlapping
+test runs using the original shared test database.
 
-- **Date:**
-- **Goal:**
-- **Prompt used:**
-- **Outcome:**
-- **Affected files:**
-- **My independent verification:**
-- **Evidence (screenshot, commit, test output):**
+After isolation was implemented:
+- Three sequential server test runs passed.
+- Six overlapping server test runs passed.
+- Full project suite reported 108 passing tests.
 
-## Activity 3
+### Independent Verification
+[Record the tests and browser checks I personally completed.]
 
-- **Date:**
-- **Goal:**
-- **Prompt used:**
-- **Outcome:**
-- **Affected files:**
-- **My independent verification:**
-- **Evidence (screenshot, commit, test output):**
+### Remaining Limitations
+- An interrupted test run may leave a test database behind.
+- JWTs are not revoked on logout.
+- Graceful shutdown is deferred.
 
-## Activity 4
-
-- **Date:**
-- **Goal:**
-- **Prompt used:**
-- **Outcome:**
-- **Affected files:**
-- **My independent verification:**
-- **Evidence (screenshot, commit, test output):**
-
-## Activity 5
-
-- **Date:**
-- **Goal:**
-- **Prompt used:**
-- **Outcome:**
-- **Affected files:**
-- **My independent verification:**
-- **Evidence (screenshot, commit, test output):**
+### Evidence
+[Actual screenshots and Git commit references.]

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { Ticket } from '../models/Ticket.js';
 import { User } from '../models/User.js';
 
 const STARTUP_HINTS = {
@@ -32,6 +33,7 @@ export async function connectDatabase(uri) {
   try {
     // Wait for indexes, so the unique email rule exists before any request arrives.
     await User.init();
+    await Ticket.init();
   } catch (error) {
     throw new DatabaseStartupError('indexes', error);
   }

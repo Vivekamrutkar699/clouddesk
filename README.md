@@ -2,7 +2,7 @@
 
 IT Incident & Service Request Management System.
 
-> Work in progress: project setup and authentication are in place. Tickets are not built yet.
+> Work in progress: authentication and the ticket API are in place. The user interface is not built yet.
 > Full documentation is completed in Phase 7.
 
 ## Requirements
@@ -50,12 +50,36 @@ overrides `.env`, so `$env:NODE_ENV='production'` works with a development `.env
 | GET | `/api/auth/me` | Current user |
 | GET | `/api/health` | API and database status (503 if the database is down) |
 
-POST requests need a matching `Origin` header and `X-CSRF-Protection: 1`.
+## Ticket API
+
+All routes need a logged-in user. Employees only ever see their own tickets.
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/tickets` | all | List, search, filter, sort, paginate |
+| POST | `/api/tickets` | all | Create (`title`, `description`, `type`, `category`, optional `priority`) |
+| GET | `/api/tickets/:id` | owner or agent | Details, comments and history |
+| PATCH | `/api/tickets/:id` | agent | `status`, `priority`, `assignedTo`, `resolution` |
+| DELETE | `/api/tickets/:id` | agent | Soft delete |
+| POST | `/api/tickets/:id/comments` | owner or agent | Add a comment (`message`) |
+| GET | `/api/users/agents` | agent | Possible assignees |
+
+List parameters: `page`, `limit` (1 to 100, default 10), `search` (title and description),
+`status`, `priority`, `category`, `type`, and `sort` (`createdAt`, `updatedAt` or `priority`,
+with `-` for descending; default `-createdAt`).
+
+POST, PATCH and DELETE requests need a matching `Origin` header and `X-CSRF-Protection: 1`.
 
 ## Known limitations
 - Logout clears the cookie but cannot revoke a copied token, which stays valid until it expires.
 - The rate limit (20 register or login attempts per 15 minutes per IP) is held in memory.
   Behind a reverse proxy, Express's `trust proxy` setting would need configuring.
+
+- Search scans the matching tickets rather than using a text index, and does not match the
+  short `CD-XXXXXX` reference.
+- Ticket and comment creation are not rate limited. A ticket holds at most 500 comments.
+- A ticket's title, description, type and category cannot be edited, comments cannot be changed,
+  and a deleted ticket cannot be restored through the API.
 
 ## Deferred improvements
 - Graceful shutdown: on `SIGINT` or `SIGTERM`, close the HTTP server and disconnect from MongoDB.

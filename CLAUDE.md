@@ -27,7 +27,7 @@ Roles:
 - `employee`: public registration only ever creates this role. Sees and comments on own tickets only.
 - `agent`: provisioned by the seed script. Manages all non-deleted tickets and analytics.
 
-Ticket model (Phase 3):
+Ticket model:
 - title, description, type (incident | service_request)
 - category (hardware | software | network | access | other)
 - priority (low | medium | high | critical), status (open | in_progress | resolved)
@@ -45,10 +45,10 @@ Business rules:
 API:
 - `/api/auth`: register, login, logout, me (done)
 - `/api/health` (done)
-- `/api/tickets`: list (pagination, search, sort, filters), create; `/:id` get, patch, soft delete; `/:id/comments`
-- `/api/users/agents`, `/api/dashboard/stats`
+- (done) `/api/tickets`: list (pagination, search, sort, filters), create; `/:id` get, patch, soft delete; `/:id/comments`
+- `/api/users/agents` (done), `/api/dashboard/stats` (Phase 5)
 
-Phases: 1 setup, 2 auth (both done), 3 tickets, 4 React UI, 5 dashboard and demo data,
+Phases: 1 setup, 2 auth, 3 ticket backend (1 to 3 done), 4 React UI, 5 dashboard and demo data,
 6 testing and security review, 7 documentation and submission.
 
 ## Security
