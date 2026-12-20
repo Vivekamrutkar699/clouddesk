@@ -56,12 +56,30 @@ describe('registration', () => {
   });
 
   it('rejects a duplicate email regardless of letter case', async () => {
-    await register();
+    expect((await register()).status).toBe(201);
     const res = await register({ email: 'PERSON@example.test' });
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('EMAIL_IN_USE');
     expect(await User.countDocuments()).toBe(1);
+  });
+
+  it('creates only one account for simultaneous equivalent emails', async () => {
+    const emails = [
+      'person@example.test',
+      'PERSON@example.test',
+      'Person@Example.Test',
+      '  person@example.test ',
+      'person@EXAMPLE.TEST',
+    ];
+    const results = await Promise.all(emails.map((email) => register({ email })));
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409, 409, 409]);
+    expect(results.filter((r) => r.status === 409).map((r) => r.body.error.code)).toEqual(
+      Array(4).fill('EMAIL_IN_USE'),
+    );
+    expect(await User.countDocuments()).toBe(1);
+    expect((await User.findOne()).email).toBe(account.email);
   });
 
   it('cannot be used to create an agent', async () => {

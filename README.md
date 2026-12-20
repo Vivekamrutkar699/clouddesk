@@ -35,9 +35,10 @@ npm run dev
 ```
 Open http://localhost:5173.
 
-`NODE_ENV` is required. `npm run dev` defaults it to `development` and `npm start` to
-`production`, but a value in the shell or `server/.env` takes priority, so remove or change it
-there for a production run. `npm run seed` has no default.
+`NODE_ENV` is required. `npm run dev` defaults it to `development`. `npm start` runs only in
+production: it refuses to start if the shell or `server/.env` sets anything else. A shell value
+overrides `.env`, so `$env:NODE_ENV='production'` works with a development `.env`.
+`npm run seed` has no default.
 
 ## Authentication API
 

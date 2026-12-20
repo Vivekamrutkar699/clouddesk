@@ -1,5 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { clearTestDatabase, connectIfTestDatabase } from './helpers/db.js';
+import { runDatabaseUri } from './helpers/runDatabase.js';
+
+describe('per-run test database', () => {
+  it('adds the run id and keeps the _test suffix and options', () => {
+    expect(runDatabaseUri('mongodb://h/clouddesk_test', 42)).toBe('mongodb://h/clouddesk_42_test');
+    expect(runDatabaseUri('mongodb://h/clouddesk_test?w=1', 42)).toBe(
+      'mongodb://h/clouddesk_42_test?w=1',
+    );
+  });
+
+  it('leaves an unsafe name unchanged, so the guard still refuses it', () => {
+    expect(runDatabaseUri('mongodb://h/clouddesk', 42)).toBe('mongodb://h/clouddesk');
+  });
+});
 
 // Nothing here opens a connection, so no database can be written to.
 describe('test database guard', () => {

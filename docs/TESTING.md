@@ -12,7 +12,9 @@ unless the database name ends in `_test`. The name is checked before connecting,
 value creates nothing, and again before anything is deleted. They use their own throwaway JWT
 secret and set `NODE_ENV=test` themselves.
 
-Do not run two test runs at once against the same test database: each one deletes the other's data.
+Each run uses its own database, named from `MONGODB_TEST_URI` (`clouddesk_<process id>_test`),
+and drops it at the end, so overlapping runs do not delete each other's data. The database user
+needs permission to create and drop these. A run that is killed can leave its database behind.
 
 ## Manual check (Windows PowerShell, with `npm run dev` running)
 This creates a real account in your development database.
