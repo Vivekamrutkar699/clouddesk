@@ -19,9 +19,14 @@ function databaseNameFrom(uri) {
   }
 }
 
+// For tests that start code which connects by itself: call this first with the URI it will use.
+export function assertTestDatabaseUri(uri) {
+  assertTestName(databaseNameFrom(uri));
+}
+
 // Checks before connecting, because connecting also creates collections and indexes.
 export async function connectIfTestDatabase(uri, connect) {
-  assertTestName(databaseNameFrom(uri));
+  assertTestDatabaseUri(uri);
   await connect(uri);
   assertTestName(mongoose.connection.name);
 }
