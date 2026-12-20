@@ -35,6 +35,10 @@ npm run dev
 ```
 Open http://localhost:5173.
 
+`NODE_ENV` is required. `npm run dev` defaults it to `development` and `npm start` to
+`production`, but a value in the shell or `server/.env` takes priority, so remove or change it
+there for a production run. `npm run seed` has no default.
+
 ## Authentication API
 
 | Method | Path | Purpose |
@@ -51,6 +55,10 @@ POST requests need a matching `Origin` header and `X-CSRF-Protection: 1`.
 - Logout clears the cookie but cannot revoke a copied token, which stays valid until it expires.
 - The rate limit (20 register or login attempts per 15 minutes per IP) is held in memory.
   Behind a reverse proxy, Express's `trust proxy` setting would need configuring.
+
+## Deferred improvements
+- Graceful shutdown: on `SIGINT` or `SIGTERM`, close the HTTP server and disconnect from MongoDB.
+- Log MongoDB `disconnected` and `reconnected` events after startup.
 
 ## Other commands
 ```bash

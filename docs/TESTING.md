@@ -8,7 +8,11 @@ Run `npm test` from the repository root.
 ## Test database
 Server tests need a running MongoDB and `MONGODB_TEST_URI` in `server/.env`, for example
 `mongodb://127.0.0.1:27017/clouddesk_test`. Tests **delete data** in it, and refuse to run
-unless the database name ends in `_test`. They use their own throwaway JWT secret.
+unless the database name ends in `_test`. The name is checked before connecting, so a wrong
+value creates nothing, and again before anything is deleted. They use their own throwaway JWT
+secret and set `NODE_ENV=test` themselves.
+
+Do not run two test runs at once against the same test database: each one deletes the other's data.
 
 ## Manual check (Windows PowerShell, with `npm run dev` running)
 This creates a real account in your development database.
