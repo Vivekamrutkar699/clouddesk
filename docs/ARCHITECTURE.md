@@ -57,7 +57,15 @@ create ──> open <──> in_progress
 - `visibleTo(user)` in `ticket.service.js` is the one rule used by every ticket query.
 - Another employee's ticket returns 404, the same as a missing one.
 - Agent-only routes use `requireRole('agent')` and return 403.
-- `optimisticConcurrency` turns two overlapping updates into a 409 for the second.
+- `optimisticConcurrency` turns two overlapping updates, or an update and a delete, into a 409 for
+  the one that saves second.
+- Comments are added with one atomic `updateOne`, so they never conflict with an update.
+
+Two limitations:
+- The version is not sent to the client, so a `PATCH` from an out-of-date screen is accepted and can
+  overwrite newer values. The interface re-reads the ticket before saving, which narrows the window.
+- A `PATCH` response is built from the copy loaded at the start of the request. A comment added in
+  between is stored but missing from that response until the ticket is read again.
 
 ## Frontend
 
@@ -92,6 +100,8 @@ counts, so they cannot disagree. Recharts is loaded only when charts are shown.
 - On `SIGINT` or `SIGTERM` (`config/lifecycle.js`) the server stops accepting requests, lets running
   ones finish, closes the database connection and exits. After 10 seconds it exits anyway.
   A port that is already in use is reported in one sentence instead of a stack trace.
+- Login and registration have separate in-memory rate limits (20 per 15 minutes per IP address).
+  Login counts only failed attempts.
 - Every `/api` response carries `Cache-Control: no-store`, so personal data is not kept by browsers
   or proxies. Files under `/assets` are the only long-cached responses.
 - Deferred: logging of connection loss and recovery.

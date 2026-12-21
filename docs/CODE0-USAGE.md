@@ -1,3 +1,22 @@
+# CodeZero Usage
+
+Five activities performed with the Frigga CodeZero VS Code Extension (with Claude Code) on
+20 and 21 December 2026.
+
+| # | Activity | Kind | Main commits |
+| --- | --- | --- | --- |
+| 1 | Backend architecture and MongoDB integration | Review, then fixes | `8d93730`, `71e17bf`, `2b5ebf6`, `fc7ebd2` |
+| 2 | Ticket authorization | Review, then tests | `d2674da` |
+| 3 | Ticket lifecycle and feature mapping | Read-only review | none (reviewed `c63d4a7`) |
+| 4 | Production frontend integration | Fix and tests | `d458d79`, `03e2f7b`, `9ca288e` |
+| 5 | Final regression tests | Tests and one fix | `3e23cba`, `57c2cf5`, `c7f3220` |
+
+**Reading the results.** Test counts under each activity are the figures at that time. "Reported"
+means CodeZero or the project owner reported them; raw test output is not stored here.
+"Independent verification" lists only checks the project owner ran personally.
+
+---
+
 ## Activity 1 — Backend Architecture and MongoDB Integration
 
 ### AI Tool
@@ -16,7 +35,7 @@ configuration validation and authentication.
 - Introduced isolated databases for concurrent test runs.
 - Enforced production environment configuration.
 
-### Verification
+### Verification (reported by CodeZero)
 CodeZero reproduced interference between overlapping
 test runs using the original shared test database.
 
@@ -26,15 +45,22 @@ After isolation was implemented:
 - Full project suite reported 108 passing tests.
 
 ### Independent Verification
-[Record the tests and browser checks I personally completed.]
+No independent verification is recorded for this activity.
 
-### Remaining Limitations
+### Limitations noted at the time
 - An interrupted test run may leave a test database behind.
 - JWTs are not revoked on logout.
-- Graceful shutdown is deferred.
+- Graceful shutdown was deferred. It was added later, during the final hardening phase
+  (commit `15f57d3`), which was not one of these five activities.
 
 ### Evidence
-[Actual screenshots and Git commit references.]
+- `8d93730` Stricter environment validation and script environments (co-authored by Code-Zero)
+- `71e17bf` Check test database name before connecting (co-authored by Code-Zero)
+- `2b5ebf6` Update documentation (co-authored by Code-Zero)
+- `fc7ebd2` fix: isolate concurrent test runs and enforce production configuration
+- Task note `.code0/tasks/6b27978e18b0984e77143526.md`
+
+---
 
 ## Activity 2 — Ticket Authorization Review
 
@@ -55,17 +81,85 @@ Three regression testing gaps were identified:
 - Soft-deleted tickets with search and filters.
 - Authorization after an agent's role changes.
 
+It also noted, as optional, that ticket and comment creation have no rate limit. This was not
+implemented.
+
 ### Changes
-[Record the regression tests implemented.]
+Test-only; no production code changed.
+- `server/tests/tickets.test.js`: an employee searching with a filter gets only their own
+  matching ticket, and the pagination total counts only theirs.
+- `server/tests/ticketLifecycle.test.js`: a soft-deleted ticket disappears from filtered searches
+  and totals, for both the owner and an agent.
+- `server/tests/ticketLifecycle.test.js`: after an agent is demoted, the same cookie gets `403` on
+  update, delete and the agent list, and the ticket is unchanged.
+
+### Results (reported by CodeZero)
+`npm test`: 199 passed (196 server, 3 client). Lint, build and `git diff --check` succeeded.
+CodeZero stated that it did not temporarily break the checks to confirm the new tests fail.
 
 ### Independent Verification
-[Record actual test results and inspected files.]
+No independent verification is recorded for this activity.
 
 ### Final Outcome
-[Record confirmed results.]
+No authorization defect was found. The three gaps are covered by regression tests.
 
 ### Evidence
-[Actual screenshots and Git commits.]
+- `d2674da` test: add CodeZero authorization and lifecycle regression coverage. This commit also
+  contains the React frontend built in Phase 4.
+
+---
+
+## Activity 3 — Ticket Lifecycle and Feature Mapping Review
+
+### Objective
+Trace creation, assignment, priority and status changes, resolution, reopening, comments and soft
+deletion from the Express routes to MongoDB. For each: endpoint, middleware and validation,
+controller and service, database operations, activity history and test coverage. Read-only: no
+files changed. The code reviewed was `c63d4a7`.
+
+### Feature Map
+
+| Workflow and endpoint | Service method | Database | History recorded |
+| --- | --- | --- | --- |
+| Create: `POST /api/tickets` | `createTicket` | `Ticket.create` | `created` |
+| Assign: `PATCH /:id` (agent) | `updateTicket` | `findOne`, `User.findOne`, `save` | `assignment_changed` |
+| Priority: `PATCH /:id` (agent) | `updateTicket` | `findOne`, `save` | `priority_changed` |
+| Status: `PATCH /:id` (agent) | `updateTicket` | `findOne`, `save` | `status_changed` |
+| Resolve: `PATCH /:id` (agent) | `updateTicket` | `findOne`, `save` | `status_changed`, `resolution_changed` |
+| Reopen: `PATCH /:id` (agent) | `updateTicket` | `findOne`, `save` | `status_changed`, `resolution_changed` |
+| Comment: `POST /:id/comments` | `addComment` | atomic `updateOne` with `$push` | none (comments keep their own author and time) |
+| Delete: `DELETE /:id` (agent) | `softDeleteTicket` | `findOne`, `save` | `deleted` |
+
+### What held up
+Resolution and `resolvedAt` stayed consistent; activity entries are saved in the same write as
+the change; deleted tickets are unreachable; only existing agents can be assigned; truly
+simultaneous updates get `409`, and comments do not cause false conflicts.
+
+### Confirmed Defect (medium): stale data can overwrite newer changes
+The version check compares only with the copy loaded during the same request. A client cannot say
+which copy it was editing, so an agent saving from an old screen gets `200` and silently replaces
+another agent's newer value. CodeZero suggested returning a `version` with each ticket and
+requiring it in `PATCH`.
+
+### Missing tests and optional improvements it listed
+Missing tests included reopening with a resolution, resolving twice, a mixed valid and invalid
+update, delete during an update, several comments at the 500 limit, and commenting on a deleted
+ticket. Optional improvements were storing assignee ids in the history and limiting history growth.
+
+### Outcome
+- No files were changed in this activity.
+- The suggested server-side version check was **not implemented**. In Phase 4 the interface was
+  given a re-read before saving (`client/src/components/tickets/AgentControls.jsx`), which makes
+  the problem much less likely but does not remove it. See the README's known limitations.
+- Delete during an update and comments at the limit were tested later, in Activity 5.
+
+### Independent Verification
+No independent verification is recorded for this activity.
+
+### Evidence
+The review output is not stored in the repository. No commit, because nothing changed.
+
+---
 
 ## Activity 4 — Production Frontend Integration
 
@@ -106,31 +200,20 @@ contains a dot" (`path.basename(req.path).includes('.')`). A redundant
 test that overlapped another API 404 test was removed in the same
 commit.
 
-### Tests
-CodeZero added 30 automated tests. The main new file is
-`server/tests/frontend.test.js`, with small fixture files in
-`server/tests/site/`. CodeZero reported a final result of
-**288 passing tests**.
-
-### Git Commits
-- `d458d79` Serve the built app from Express
-- `03e2f7b` Add frontend serving tests (also updates README,
-  ARCHITECTURE.md, TESTING.md and `server/.env.example`)
-
-A third commit, `9ca288e` "Document production serving", follows these
-in the history.
-
-### CodeZero Automated Verification
-What CodeZero reported doing itself: reproducing the problem first,
-planning, implementing, and running the automated test suite, which it
-reported as 288 passing tests. These figures come from CodeZero's
-report; this document does not contain the raw test output.
+### Tests (reported by CodeZero)
+CodeZero added 30 automated tests, mainly `server/tests/frontend.test.js` with small fixture
+files in `server/tests/site/`, and reported **288 passing tests**. It reproduced the problem
+first, planned, implemented and ran the suite.
 
 ### Independent Verification
-[Record the production checks I personally ran: `npm run build`,
-`npm start` with `NODE_ENV=production` and `CLIENT_ORIGIN`, refreshing a
-deep link such as `/tickets/new`, an unknown `/api` path, login, and
-the result of `npm test`. Not yet recorded.]
+On 21 December 2026, I independently executed:
+
+- `npm test`: 288 tests passed (46 frontend and 242 backend).
+- `npm run lint`: completed without errors.
+- `npm run build`: production build succeeded.
+- `git log --oneline -15`: verified the implementation commits.
+
+No manual production browser check by me is recorded.
 
 ### Limitations and Production Notes
 - `CLIENT_ORIGIN` must be exactly the address people open (for example
@@ -147,26 +230,104 @@ the result of `npm test`. Not yet recorded.]
 - `NODE_ENV` must not be `development` for `npm start`.
 
 ### Evidence
-Commits `d458d79` and `03e2f7b` (both co-authored by Code-Zero), and the
-task note `.code0/tasks/6b2837e11e966c2ba1d63967.md`.
-No screenshots are included: `docs/screenshots/` currently contains no
-image files. [Add screenshots here only if I capture them.]
+- `d458d79` Serve the built app from Express (co-authored by Code-Zero)
+- `03e2f7b` Add frontend serving tests; also updates documentation (co-authored by Code-Zero)
+- `9ca288e` Document production serving (co-authored by Code-Zero)
+- Task note `.code0/tasks/6b2837e11e966c2ba1d63967.md`
+
+---
+
+## Activity 5 — Final Regression Tests
+
+### Objective
+Add the remaining regression tests for concurrent ticket updates, production security, frontend
+URL validation, and startup and shutdown. CodeZero first reviewed `15f57d3` without changing it,
+presented a plan, and waited for approval. Production code was to change only if a test showed a
+real defect.
+
+### Concurrency tests (8)
+`server/tests/ticketConcurrency.test.js` with `server/tests/helpers/race.js`. A real request is
+held just after it loads the ticket, a second request completes, then the first is released. No
+timers, so the order is the same on every run.
+- Two agents changing different fields, or the same field: the stale save gets `409` and the
+  database holds only the first change, with matching history.
+- Two resolutions: one resolution and one `resolvedAt`; the refused agent can retry.
+- Update against delete, in both orders.
+- A comment during an update: both are stored, with no conflict.
+- Several simultaneous comments are all stored; three at 499 comments give one success and two
+  `COMMENT_LIMIT`.
+
+### Production security tests (24)
+`server/tests/productionSecurity.test.js`:
+- The production cookie is `HttpOnly`, `Secure`, `SameSite=Lax` with an expiry, and is cleared
+  with the same attributes.
+- Security headers on success, error, rate-limited, page and missing-file responses; no
+  `X-Powered-By`; scripts only from the same origin.
+- `Cache-Control: no-store` across authenticated reads, writes, login and errors.
+- CSRF edge cases (look-alike host, other port or scheme, `null` origin and others) and no CORS
+  headers.
+- Login rate limit for unknown emails, and refusal of a correct password once limited.
+
+### Frontend URL validation tests (42) and server query tests (24)
+- `client/src/test/ticketUrl.test.jsx`: odd page numbers, unknown or repeated filters, hostile
+  search text, and a page past the end.
+- `server/tests/tickets.test.js`: the API rejects malformed page, limit, filter and sort values,
+  and answers a page past the end with an empty list and the true total.
+
+### Fix: page-number validation
+`client/src/pages/TicketListPage.jsx` read the page with `Number()`, so addresses such as
+`?page=1e2` or `?page=0x10` became pages 100 and 16, although the server accepts digits only.
+The page is now accepted only when it is plain digits; anything else falls back to page 1
+(commit `57c2cf5`).
+
+### Startup and shutdown tests (14)
+- `server/tests/serverStartup.test.js` (7): runs `server.js` with exit and signal handlers
+  replaced: missing production build, database failures, which build is passed to the app,
+  `SIGINT` and `SIGTERM` handling, and a port already in use.
+- `server/tests/seedScript.test.js` (7): runs the seed script as a separate process in the test
+  database, on success and on bad input.
+
+No real operating system signal is sent; the registered handlers are called directly.
+
+### Results
+112 tests added (42 client, 70 server), from 307 to **419**: 93 client and 326 server.
+The owner reported all passing, with lint and the production build succeeding. The same counts
+were obtained again on 21 December 2026 during final documentation, run by Claude Code, both in
+the project folder and in a fresh clone.
+
+### A limitation these tests do not cover
+The comment-during-update test checks what is stored. The `PATCH` response in that situation can
+omit the new comment, because it is built from the copy loaded before the comment was added.
+This was confirmed during final documentation with a temporary probe (response: `200` with no
+comments; stored and next read: one comment). Stored data is correct. It has not been changed.
 
 ### Independent Verification
+No separate independent verification is recorded for this activity beyond the test totals above.
 
-On 21 December 2026, I independently executed:
+### Evidence
+- `3e23cba` Production security tests. This commit holds the concurrency, security and client URL
+  test files.
+- `57c2cf5` URL validation tests: server query tests and the page-number fix.
+- `c7f3220` Application startup and shutdown tests.
+- All three are co-authored by Code-Zero. Task note `.code0/tasks/6b2848f418b0984e7714adaf.md`.
 
-- npm test — 288 tests passed:
-  46 frontend and 242 backend tests.
-- npm run lint — completed without errors.
-- npm run build — production build succeeded.
-- git log --oneline -15 — verified implementation commits.
+---
 
-The production browser verification is recorded
-separately when completed.
+## Screenshots and evidence
 
-### Related Commits
+**CodeZero evidence.** No screenshots of CodeZero sessions, test runs or Git history are included.
+The evidence available for the activities is the commits and `.code0/tasks/` notes listed under
+each one. Activity 3 changed no files, so it has neither.
 
-- d458d79 — Serve the built app from Express
-- 03e2f7b — Add frontend serving tests
-- 9ca288e — Document production serving
+**Application screenshots.** Captured by the project owner on 21 December 2026, signed in as an
+employee. They show the application running; they are not CodeZero output and do not verify the
+findings of any particular activity. The one that shows the address bar is on the development
+server (`localhost:5173`), so it is not evidence of the production setup in Activity 4.
+
+| Screenshot | Shows |
+| --- | --- |
+| [Login](screenshots/Screenshot%202026-12-21%20120729.png) | Login page |
+| [Dashboard, counts and charts](screenshots/Screenshot%202026-12-21%20120511.png) | 10 tickets: 6 open, 2 in progress, 2 resolved |
+| [Dashboard, trend and recent](screenshots/Screenshot%202026-12-21%20120548.png) | Seven-day chart and recent tickets |
+| [My Tickets](screenshots/Screenshot%202026-12-21%20120637.png) | Search, filters and the employee's 10 tickets |
+| [Ticket details](screenshots/ticket-details-email-masked.png) | Description, comment form and activity (email masked) |

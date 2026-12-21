@@ -5,6 +5,20 @@ Run `npm test` from the repository root.
 - Server: Vitest and Supertest (`server/tests/`)
 - Client: Vitest and React Testing Library
 
+Last run on 21 December 2026: 419 passed (93 client, 326 server).
+
+| Area | Test files |
+| --- | --- |
+| Authentication, rate limits, sessions | `server/tests/auth.test.js`, `client/src/test/auth.test.jsx` |
+| Tickets, ownership, lifecycle | `tickets.test.js`, `ticketLifecycle.test.js`, `tickets.test.jsx`, `ticketDetails.test.jsx` |
+| Concurrency | `ticketConcurrency.test.js` |
+| Dashboard and demo data | `dashboard.test.js`, `demoTickets.test.js`, `dashboard.test.jsx` |
+| Production security and serving | `productionSecurity.test.js`, `frontend.test.js`, `productionMode.test.js` |
+| Startup, shutdown, configuration | `serverStartup.test.js`, `lifecycle.test.js`, `startup.test.js`, `env.test.js`, `seed.test.js`, `seedScript.test.js`, `testDatabase.test.js`, `health.test.js` |
+| URL handling, chart failure, dialog focus | `ticketUrl.test.jsx`, `chartFailure.test.jsx`, `dialogFocus.test.jsx` |
+
+Shutdown tests call the signal handlers directly; no real operating system signal is sent.
+
 Client tests run the real app and replace only the Axios network layer. They do not check
 layout or native dialog behaviour, so also use the browser checklist below.
 
@@ -48,8 +62,8 @@ General
   the file whose name starts with `DashboardCharts` (or `Charts`) and reload the dashboard. The cards
   and recent tickets stay, and a "Charts could not be loaded" panel with "Reload page" replaces
   the charts. Unblock it and reload to get the charts back.
-- Login limit: five wrong passwords in a row are fine; 21 wrong attempts from one address in
-  15 minutes give "Too many attempts". Correct logins do not count towards the limit.
+- Login limit: 20 wrong passwords from one address within 15 minutes are answered normally; the
+  next attempt gives "Too many attempts". Correct logins do not count towards the limit.
 
 ## Test database
 Server tests need a running MongoDB and `MONGODB_TEST_URI` in `server/.env`, for example
