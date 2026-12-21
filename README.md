@@ -11,7 +11,7 @@ recorded in [docs/CODE0-USAGE.md](docs/CODE0-USAGE.md).
 [Features](#features) · [Technology](#technology) · [Architecture](#architecture) ·
 [Setup](#setup) · [Configuration](#environment-configuration) · [Demo data](#demo-data) ·
 [Production](#running-in-production) · [API](#api) · [Testing](#testing) ·
-[Screenshots](#screenshots) · [Limitations](#known-limitations)
+[Screenshots](#screenshots) · [CodeZero evidence](#codezero-development-evidence) · [Limitations](#known-limitations)
 
 ## Features
 
@@ -296,6 +296,13 @@ The application running locally with the demo data, signed in as an employee.
 
 The requester's email address is masked in the last image. Agent screens (ticket management and
 analytics) and the phone layout are not shown.
+
+## CodeZero Development Evidence
+
+The project was reviewed and extended in five activities with the Frigga CodeZero VS Code
+Extension. [docs/CODE0-USAGE.md](docs/CODE0-USAGE.md) records each one with its findings, changes,
+commits, verification and screenshots. The screenshots show part of each conversation: for
+Activities 4 and 5 they show only the request.
 
 ## Known limitations
 

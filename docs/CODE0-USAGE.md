@@ -15,6 +15,11 @@ Five activities performed with the Frigga CodeZero VS Code Extension (with Claud
 means CodeZero or the project owner reported them; raw test output is not stored here.
 "Independent verification" lists only checks the project owner ran personally.
 
+**Reading the screenshots.** They were captured by the project owner on 21 December 2026 from the
+CodeZero panel in VS Code. All five activities were run in the same chat, so the title "CloudDesk
+architecture and MongoDB integration review" appears on every one. Each shows only the part of the
+conversation that was on screen; see [what the screenshots cover](#screenshots-and-evidence).
+
 ---
 
 ## Activity 1 — Backend Architecture and MongoDB Integration
@@ -46,6 +51,32 @@ After isolation was implemented:
 
 ### Independent Verification
 No independent verification is recorded for this activity.
+
+### Screenshots
+
+**1.1 Initial review result**
+
+![CodeZero chat showing the architecture review result and the registration flow from route to MongoDB](screenshots/Screenshot%202026-12-21%20122415.png)
+
+Shows CodeZero's review: no critical or high issues, one medium and six low, followed by the registration path traced from middleware to the `users` collection. CodeZero states that it changed no files and did not run the test suite in this step.
+
+**1.2 Database startup errors**
+
+![CodeZero writing db.js with a DatabaseStartupError class and startup hints](screenshots/Screenshot%202026-12-21%20122454.png)
+
+Shows CodeZero writing `db.js` with separate messages for a failed connection and failed index creation, adding only the error type and code. This is the improved startup error reporting listed above.
+
+**1.3 A database for each test run**
+
+![CodeZero writing the Vitest setup that gives each test run its own database](screenshots/Screenshot%202026-12-21%20122526.png)
+
+Shows the code that names the test database after the process id and drops only that database afterwards.
+
+**1.4 Cause and fix of the intermittent failure**
+
+![CodeZero explaining that two overlapping test runs shared one database](screenshots/Screenshot%202026-12-21%20122535.png)
+
+Shows CodeZero's explanation: overlapping runs deleted each other's users. It records the reproduction (3 of 3 attempts), states the limit of its evidence, and describes the fix and the production start check.
 
 ### Limitations noted at the time
 - An interrupted test run may leave a test database behind.
@@ -103,6 +134,20 @@ No independent verification is recorded for this activity.
 ### Final Outcome
 No authorization defect was found. The three gaps are covered by regression tests.
 
+### Screenshots
+
+**2.1 Review result and `visibleTo`**
+
+![CodeZero reporting no authorization vulnerability and showing the visibleTo function](screenshots/Screenshot%202026-12-21%20122625.png)
+
+Shows the conclusion that no authorization or API security vulnerability was found in the ticket endpoints, reviewed at `c63d4a7` without running tests or changing files, and why `visibleTo` limits employees to their own tickets.
+
+**2.2 Endpoint traces and test gaps**
+
+![CodeZero table of ticket endpoints followed by three test coverage gaps](screenshots/Screenshot%202026-12-21%20122643.png)
+
+Shows the role and database operation for each endpoint and the three missing tests listed above. It does not show the tests being written; those are in commit `d2674da`.
+
 ### Evidence
 - `d2674da` test: add CodeZero authorization and lifecycle regression coverage. This commit also
   contains the React frontend built in Phase 4.
@@ -157,7 +202,22 @@ ticket. Optional improvements were storing assignee ids in the history and limit
 No independent verification is recorded for this activity.
 
 ### Evidence
-The review output is not stored in the repository. No commit, because nothing changed.
+The full review output is not stored in the repository; the screenshots below show part of it.
+No commit, because nothing changed.
+
+### Screenshots
+
+**3.1 The request**
+
+![The prompt asking CodeZero to perform Activity 3](screenshots/Screenshot%202026-12-21%20122701.png)
+
+Shows the prompt given to CodeZero: the workflows to trace and the risks to investigate.
+
+**3.2 Feature map**
+
+![CodeZero table mapping each ticket workflow to its service, database operation and history entry](screenshots/Screenshot%202026-12-21%20122714.png)
+
+Shows CodeZero's map from endpoint to database and history, and the start of "What holds up". The stale-data defect described above is below the visible area and is not shown.
 
 ---
 
@@ -235,6 +295,14 @@ No manual production browser check by me is recorded.
 - `9ca288e` Document production serving (co-authored by Code-Zero)
 - Task note `.code0/tasks/6b2837e11e966c2ba1d63967.md`
 
+### Screenshots
+
+**4.1 The request**
+
+![The prompt asking CodeZero to perform Activity 4](screenshots/Screenshot%202026-12-21%20122729.png)
+
+Shows the prompt: the reported problem (`npm start` not serving the built React app), what to review and the requirements for a fix. It does not show CodeZero's investigation, changes or test results; for those see the commits and task note above.
+
 ---
 
 ## Activity 5 — Final Regression Tests
@@ -311,13 +379,30 @@ No separate independent verification is recorded for this activity beyond the te
 - `c7f3220` Application startup and shutdown tests.
 - All three are co-authored by Code-Zero. Task note `.code0/tasks/6b2848f418b0984e7714adaf.md`.
 
+### Screenshots
+
+**5.1 The request**
+
+![The prompt asking CodeZero to perform Activity 5](screenshots/Screenshot%202026-12-21%20122805.png)
+
+Shows the prompt: the baseline of 307 tests and the requested concurrency and production security coverage. It does not show CodeZero's plan, the new tests or the final counts; for those see the commits, test files and task note above.
+
 ---
 
 ## Screenshots and evidence
 
-**CodeZero evidence.** No screenshots of CodeZero sessions, test runs or Git history are included.
-The evidence available for the activities is the commits and `.code0/tasks/` notes listed under
-each one. Activity 3 changed no files, so it has neither.
+**CodeZero screenshots.** Ten screenshots are shown under the activities above.
+
+| Activity | Screenshots | Shown | Not shown |
+| --- | --- | --- | --- |
+| 1 | 1.1 to 1.4 | Review result, code written, cause and fix of the test failure | Final test totals |
+| 2 | 2.1, 2.2 | Review result and test gaps | The tests being written and run |
+| 3 | 3.1, 3.2 | Request and feature map | The stale-data defect and suggested fix |
+| 4 | 4.1 | Request only | Investigation, fix and results |
+| 5 | 5.1 | Request only | Plan, tests and results |
+
+No screenshot of a full test run or of Git history is included. The commits and `.code0/tasks/`
+notes under each activity are the other evidence; Activity 3 changed no files, so it has neither.
 
 **Application screenshots.** Captured by the project owner on 21 December 2026, signed in as an
 employee. They show the application running; they are not CodeZero output and do not verify the
